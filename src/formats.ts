@@ -212,7 +212,7 @@ function compareDateTime(dt1: string, dt2: string): number | undefined {
   if (!(dt1 && dt2)) return undefined
   const d1 = new Date(dt1).valueOf()
   const d2 = new Date(dt2).valueOf()
-  if (!(d1 && d2)) return undefined
+  if (Number.isNaN(d1) || Number.isNaN(d2)) return undefined
   return d1 - d2
 }
 

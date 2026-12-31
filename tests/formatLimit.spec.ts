@@ -7,6 +7,21 @@ describe('keywords "formatMinimum" and "formatMaximum"', () => {
   const ajvs = getAjvs(true)
   const ajvsFF = getAjvs(false)
 
+  const epoch = "1970-01-01T00:00:00Z"
+  const before = "1969-12-31T23:59:59Z"
+  ajvs.forEach((ajv, i) => {
+    it.each<[string, string, string, boolean]>([
+      ["formatMinimum", epoch, before, false],
+      ["formatMaximum", before, epoch, false],
+      ["formatMinimum", epoch, epoch, true],
+      ["formatExclusiveMinimum", epoch, epoch, false],
+      ["formatExclusiveMaximum", epoch, "1969-12-31T23:00:00-01:00", false],
+    ])(`%s %s with date-time %s #${i}`, (keyword, limit, data, valid) => {
+      const schema = {type: "string", format: "date-time", [keyword]: limit}
+      expect(ajv.validate(schema, data)).toBe(valid)
+    })
+  })
+
   ajvs.forEach((ajv, i) => {
     it(`should not validate formatMaximum/Minimum if option format == false #${i}`, () => {
       const ajvFF = ajvsFF[i]
